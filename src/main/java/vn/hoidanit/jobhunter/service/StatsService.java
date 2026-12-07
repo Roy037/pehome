@@ -1,17 +1,21 @@
 package vn.hoidanit.jobhunter.service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
 import vn.hoidanit.jobhunter.domain.response.ResAdminStatsDTO;
+import vn.hoidanit.jobhunter.domain.response.ResRevenueDTO;
 import vn.hoidanit.jobhunter.util.constant.EmployerProductEnum;
 import vn.hoidanit.jobhunter.util.constant.PlanEnum;
 
@@ -77,6 +81,51 @@ public class StatsService {
                 new ResAdminStatsDTO.Revenue(total, last30, orders,
                         count("select count(distinct o.user.id) from PlanOrder o where o.status = 'PAID'"), byPlan),
                 months());
+    }
+
+    @Transactional(readOnly = true)
+    public ResRevenueDTO revenue(LocalDate from, LocalDate to) {
+        List<Object[]> rows = this.em.createQuery("select o.paidAt, o.amount, o.plan, o.product from PlanOrder o "
+                + "where o.status = 'PAID' and o.paidAt >= :start and o.paidAt < :end", Object[].class)
+                .setParameter("start", from.atStartOfDay(VN).toInstant())
+                .setParameter("end", to.plusDays(1).atStartOfDay(VN).toInstant())
+                .getResultList();
+        return revenue(from, to, rows);
+    }
+
+    /** rows are {paidAt, amount, plan, product} of paid orders inside the range. */
+    static ResRevenueDTO revenue(LocalDate from, LocalDate to, List<Object[]> rows) {
+        boolean daily = ChronoUnit.DAYS.between(from, to) < 31;
+        Map<String, Long> series = new LinkedHashMap<>();
+        if (daily) {
+            for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) series.put(day.toString(), 0L);
+        } else {
+            for (YearMonth m = YearMonth.from(from); !m.isAfter(YearMonth.from(to)); m = m.plusMonths(1)) series.put(m.toString(), 0L);
+        }
+        long total = 0;
+        for (Object[] row : rows) {
+            LocalDate day = ((Instant) row[0]).atZone(VN).toLocalDate();
+            long amount = ((Number) row[1]).longValue();
+            series.merge(daily ? day.toString() : YearMonth.from(day).toString(), amount, Long::sum);
+            total += amount;
+        }
+        List<ResAdminStatsDTO.PlanSales> byPlan = new ArrayList<>();
+        for (PlanEnum plan : PlanEnum.values()) byPlan.add(sales(plan, plan.getLabel(), rows));
+        for (EmployerProductEnum product : EmployerProductEnum.values()) byPlan.add(sales(product, product.getLabel(), rows));
+        List<ResRevenueDTO.Point> points = series.entrySet().stream()
+                .map(e -> new ResRevenueDTO.Point(e.getKey(), e.getValue())).toList();
+        return new ResRevenueDTO(total, rows.size(), byPlan, points);
+    }
+
+    private static ResAdminStatsDTO.PlanSales sales(Enum<?> key, String label, List<Object[]> rows) {
+        long orders = 0, amount = 0;
+        for (Object[] row : rows) {
+            if (row[2] == key || row[3] == key) {
+                orders++;
+                amount += ((Number) row[1]).longValue();
+            }
+        }
+        return new ResAdminStatsDTO.PlanSales(key.name(), label, orders, amount);
     }
 
     private List<ResAdminStatsDTO.Month> months() {
