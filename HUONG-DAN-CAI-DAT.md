@@ -1,4 +1,4 @@
-# Hướng dẫn cài đặt và chạy itjobs trên Windows
+# Hướng dẫn cài đặt và chạy jobhunters trên Windows
 
 Dự án gồm 2 repo chạy cùng nhau:
 

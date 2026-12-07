@@ -72,7 +72,7 @@ public class PasswordResetService {
         row.setExpiryDate(Instant.now().plus(TTL));
         this.tokenRepository.save(row);
 
-        this.emailService.sendTemplate(user.getEmail(), "Đặt lại mật khẩu itjobs", "reset-password", Map.of(
+        this.emailService.sendTemplate(user.getEmail(), "Đặt lại mật khẩu jobhunters", "reset-password", Map.of(
                 "name", user.getName() == null ? "bạn" : user.getName(),
                 "resetUrl", this.frontendUrl + "/reset-password?token=" + token,
                 "minutes", TTL.toMinutes()));

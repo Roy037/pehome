@@ -35,7 +35,7 @@ public class EmailService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);
     // Images go inline (cid:...) because Gmail shows neither SVG nor pictures from a localhost URL.
-    private static final ClassPathResource LOGO = new ClassPathResource("mail/itjobs-logo.png");
+    private static final ClassPathResource LOGO = new ClassPathResource("mail/jobhunters-logo.png");
     /** Key under which a job card carries its company logo file, for {@link #sendTemplate} to attach. */
     private static final String LOGO_FILE = "logoFile";
 
@@ -114,7 +114,7 @@ public class EmailService {
 
     private void render(String to, String subject, String templateName, Map<String, Object> variables) {
         Map<String, Object> all = new HashMap<>(variables);
-        all.put("logoSrc", publicAssets() ? base() + "/mail/itjobs-logo.png" : "cid:logo");
+        all.put("logoSrc", publicAssets() ? base() + "/mail/jobhunters-logo.png" : "cid:logo");
         Context context = new Context();
         context.setVariables(all);
         Map<String, Resource> inline = new LinkedHashMap<>();

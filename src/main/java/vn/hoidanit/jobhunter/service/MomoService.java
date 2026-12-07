@@ -62,7 +62,7 @@ public class MomoService {
         body.put("requestId", order.getTxnRef());
         body.put("orderId", order.getTxnRef());
         body.put("amount", order.getAmount());
-        body.put("orderInfo", "itjobs - Thanh toan " + order.itemName());
+        body.put("orderInfo", "jobhunters - Thanh toan " + order.itemName());
         body.put("redirectUrl", redirect);
         body.put("ipnUrl", this.ipnUrl);
         body.put("requestType", "captureWallet");

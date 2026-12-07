@@ -46,7 +46,7 @@ public class NotificationService {
     /** A pass ending this far ahead gets the renewal reminder (run daily, so each pass falls in one run's window). */
     static final Duration REMIND_AHEAD = Duration.ofDays(3);
 
-    private static final String ADMIN_REASON = "Bạn nhận được email này vì địa chỉ của bạn nằm trong ADMIN_ALERT_EMAIL của hệ thống itjobs.";
+    private static final String ADMIN_REASON = "Bạn nhận được email này vì địa chỉ của bạn nằm trong ADMIN_ALERT_EMAIL của hệ thống jobhunters.";
     private static final Map<JobReportReasonEnum, String> REPORT_REASONS = Map.of(
             JobReportReasonEnum.SCAM, "Lừa đảo / yêu cầu đóng phí",
             JobReportReasonEnum.MISLEADING, "Thông tin sai lệch",
@@ -77,22 +77,22 @@ public class NotificationService {
 
     /** Sign-up e-mail of a candidate: welcome plus the button that proves the address (valid 48 hours). */
     public void welcome(User user, String verifyPath) {
-        this.emailService.sendNotice(user.getEmail(), "Chào mừng bạn đến với itjobs – xác thực email của bạn", Notice.of(
-                "Chào mừng bạn đến với itjobs",
+        this.emailService.sendNotice(user.getEmail(), "Chào mừng bạn đến với jobhunters – xác thực email của bạn", Notice.of(
+                "Chào mừng bạn đến với jobhunters",
                 user.getName(),
                 "Chỉ còn một bước: bấm nút bên dưới để xác thực email. Sau đó bạn có thể ứng tuyển, nhận việc làm qua email và hoàn thiện hồ sơ để nhà tuyển dụng hiểu bạn hơn. Liên kết có hiệu lực trong 48 giờ.",
                 "Xác thực email", verifyPath,
-                "Nếu bạn không tạo tài khoản itjobs, hãy bỏ qua email này; tài khoản sẽ không được kích hoạt."));
+                "Nếu bạn không tạo tài khoản jobhunters, hãy bỏ qua email này; tài khoản sẽ không được kích hoạt."));
     }
 
     /** First sign-in with Google / Facebook / LinkedIn created the account: the provider already proved the address. */
     public void welcomeSocial(User user, OAuthProvider provider) {
-        this.emailService.sendNotice(user.getEmail(), "Chào mừng bạn đến với itjobs", Notice.of(
-                "Chào mừng bạn đến với itjobs",
+        this.emailService.sendNotice(user.getEmail(), "Chào mừng bạn đến với jobhunters", Notice.of(
+                "Chào mừng bạn đến với jobhunters",
                 user.getName(),
                 "Tài khoản của bạn đã sẵn sàng. Bạn đã đăng nhập bằng " + providerName(provider) + ", nên lần sau chỉ cần bấm lại nút đó. Hoàn thiện hồ sơ để nhà tuyển dụng hiểu bạn hơn, rồi bật thông báo việc làm để không bỏ lỡ cơ hội phù hợp.",
                 "Hoàn thiện hồ sơ", "/ho-so",
-                "Bạn nhận được email này vì vừa tạo tài khoản trên itjobs. Muốn đăng nhập bằng mật khẩu, hãy dùng “Quên mật khẩu” để tạo mật khẩu."));
+                "Bạn nhận được email này vì vừa tạo tài khoản trên jobhunters. Muốn đăng nhập bằng mật khẩu, hãy dùng “Quên mật khẩu” để tạo mật khẩu."));
     }
 
     private static String providerName(OAuthProvider provider) {
@@ -105,7 +105,7 @@ public class NotificationService {
 
     /** "Send it again" from the banner. */
     public void verifyEmail(User user, String verifyPath) {
-        this.emailService.sendNotice(user.getEmail(), "Xác thực email itjobs của bạn", Notice.of(
+        this.emailService.sendNotice(user.getEmail(), "Xác thực email jobhunters của bạn", Notice.of(
                 "Xác thực email của bạn",
                 user.getName(),
                 "Bấm nút bên dưới để xác nhận bạn là chủ của địa chỉ email này. Liên kết có hiệu lực trong 48 giờ và liên kết cũ không còn dùng được.",
@@ -118,10 +118,10 @@ public class NotificationService {
         Map<String, String> details = new LinkedHashMap<>();
         details.put("Tài khoản", user.getEmail());
         details.put("Thời gian", TIME.format(Instant.now()));
-        this.emailService.sendNotice(user.getEmail(), "Mật khẩu itjobs của bạn vừa được thay đổi", Notice.of(
+        this.emailService.sendNotice(user.getEmail(), "Mật khẩu jobhunters của bạn vừa được thay đổi", Notice.of(
                 "Mật khẩu đã được thay đổi",
                 user.getName(),
-                "Mật khẩu tài khoản itjobs của bạn vừa được đặt lại và mọi phiên đăng nhập cũ đã bị đăng xuất. Nếu không phải bạn thực hiện, hãy đặt lại mật khẩu ngay và kiểm tra hộp thư của bạn.",
+                "Mật khẩu tài khoản jobhunters của bạn vừa được đặt lại và mọi phiên đăng nhập cũ đã bị đăng xuất. Nếu không phải bạn thực hiện, hãy đặt lại mật khẩu ngay và kiểm tra hộp thư của bạn.",
                 "Đăng nhập", "/login",
                 "Đây là email bảo mật tự động gửi khi mật khẩu tài khoản thay đổi.")
                 .details(details));
@@ -132,10 +132,10 @@ public class NotificationService {
         this.emailService.sendNotice(employer.getEmail(), "Đã nhận đăng ký nhà tuyển dụng – " + company.getName(), Notice.of(
                 "Chúng tôi đã nhận đăng ký của bạn",
                 employer.getName(),
-                "Cảm ơn bạn đã chọn itjobs. Thông tin công ty " + company.getName()
+                "Cảm ơn bạn đã chọn jobhunters. Thông tin công ty " + company.getName()
                         + " đang chờ duyệt; bạn sẽ nhận email ngay khi có kết quả. Hãy xác thực email của bạn bằng nút bên dưới (liên kết có hiệu lực 48 giờ) và hoàn thiện hồ sơ công ty để được duyệt nhanh hơn.",
                 "Xác thực email", verifyPath,
-                "Nếu bạn không đăng ký tài khoản nhà tuyển dụng trên itjobs, hãy bỏ qua email này."));
+                "Nếu bạn không đăng ký tài khoản nhà tuyển dụng trên jobhunters, hãy bỏ qua email này."));
     }
 
     // ---------- admin alerts ----------
@@ -222,9 +222,9 @@ public class NotificationService {
             this.emailService.sendNotice(hr.getEmail(), "Công ty " + company.getName() + " đã được duyệt", Notice.of(
                     "Công ty của bạn đã được duyệt",
                     hr.getName(),
-                    company.getName() + " đã hiển thị công khai trên itjobs. Bạn có thể đăng tin tuyển dụng và nhận hồ sơ ứng viên ngay bây giờ.",
+                    company.getName() + " đã hiển thị công khai trên jobhunters. Bạn có thể đăng tin tuyển dụng và nhận hồ sơ ứng viên ngay bây giờ.",
                     "Đăng tin tuyển dụng", "/admin/job/upsert",
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs."));
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters."));
         }
     }
 
@@ -236,8 +236,8 @@ public class NotificationService {
                     "Chúng tôi chưa thể duyệt " + company.getName()
                             + " lúc này. Hãy cập nhật thông tin theo góp ý bên dưới và lưu lại, hồ sơ sẽ được gửi duyệt lần nữa.",
                     "Cập nhật thông tin công ty", "/admin",
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs.")
-                    .note("Góp ý từ itjobs", company.getRejectionReason()));
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters.")
+                    .note("Góp ý từ jobhunters", company.getRejectionReason()));
         }
     }
 
@@ -259,7 +259,7 @@ public class NotificationService {
                 candidate,
                 companyName + " đã nhận hồ sơ của bạn. Bạn sẽ nhận email mỗi khi hồ sơ được chuyển sang bước mới.",
                 "Xem tin tuyển dụng", "/job/" + job.getId(),
-                "Bạn nhận được email này vì đã ứng tuyển trên itjobs. Theo dõi trạng thái hồ sơ trong mục “Hồ sơ đã ứng tuyển”.")
+                "Bạn nhận được email này vì đã ứng tuyển trên jobhunters. Theo dõi trạng thái hồ sơ trong mục “Hồ sơ đã ứng tuyển”.")
                 .details(forCandidate));
         // The employer side is the daily digest (ReminderService#hrDailyDigest), not one e-mail per application.
     }
@@ -278,25 +278,25 @@ public class NotificationService {
                 subscriber.getName(),
                 "Mỗi tuần chúng tôi sẽ gửi bạn những tin tuyển dụng mới khớp với kỹ năng đã chọn. Tuần nào không có tin phù hợp, bạn sẽ không nhận email.",
                 "Xem việc làm phù hợp", search,
-                "Bạn nhận được email này vì đã đăng ký nhận việc làm trên itjobs. Đổi kỹ năng hoặc hủy đăng ký trong mục “Nhận việc làm qua email”.")
+                "Bạn nhận được email này vì đã đăng ký nhận việc làm trên jobhunters. Đổi kỹ năng hoặc hủy đăng ký trong mục “Nhận việc làm qua email”.")
                 .details(details));
     }
 
     // ---------- moderation: accounts and posts ----------
 
     public void accountLocked(User user) {
-        this.emailService.sendNotice(user.getEmail(), "Tài khoản itjobs của bạn đã bị tạm khóa", Notice.plain(
+        this.emailService.sendNotice(user.getEmail(), "Tài khoản jobhunters của bạn đã bị tạm khóa", Notice.plain(
                 "Tài khoản của bạn đã bị tạm khóa",
                 user.getName(),
-                "Quản trị viên đã tạm khóa tài khoản này nên bạn chưa thể đăng nhập. Nếu bạn cho rằng đây là nhầm lẫn, hãy trả lời email này hoặc liên hệ bộ phận hỗ trợ itjobs để được xem xét lại.",
+                "Quản trị viên đã tạm khóa tài khoản này nên bạn chưa thể đăng nhập. Nếu bạn cho rằng đây là nhầm lẫn, hãy trả lời email này hoặc liên hệ bộ phận hỗ trợ jobhunters để được xem xét lại.",
                 "Đây là email tự động gửi khi trạng thái tài khoản thay đổi."));
     }
 
     public void accountUnlocked(User user) {
-        this.emailService.sendNotice(user.getEmail(), "Tài khoản itjobs của bạn đã được mở khóa", Notice.of(
+        this.emailService.sendNotice(user.getEmail(), "Tài khoản jobhunters của bạn đã được mở khóa", Notice.of(
                 "Tài khoản đã được mở khóa",
                 user.getName(),
-                "Bạn có thể đăng nhập và sử dụng itjobs như bình thường.",
+                "Bạn có thể đăng nhập và sử dụng jobhunters như bình thường.",
                 "Đăng nhập", "/login",
                 "Đây là email tự động gửi khi trạng thái tài khoản thay đổi."));
     }
@@ -310,9 +310,9 @@ public class NotificationService {
             this.emailService.sendNotice(hr.getEmail(), "Tin tuyển dụng bị khóa: " + job.getName(), Notice.of(
                     "Tin tuyển dụng của bạn đã bị khóa",
                     hr.getName(),
-                    "Tin “" + job.getName() + "” đã bị ẩn khỏi trang công khai và không nhận hồ sơ mới. Bạn vẫn chỉnh sửa được nội dung; hãy liên hệ itjobs sau khi xử lý để tin được mở lại.",
+                    "Tin “" + job.getName() + "” đã bị ẩn khỏi trang công khai và không nhận hồ sơ mới. Bạn vẫn chỉnh sửa được nội dung; hãy liên hệ jobhunters sau khi xử lý để tin được mở lại.",
                     "Quản lý tin tuyển dụng", "/admin/job",
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs.")
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters.")
                     .note("Lý do khóa", job.getLockReason()));
         }
     }
@@ -328,7 +328,7 @@ public class NotificationService {
                     hr.getName(),
                     "Tin “" + job.getName() + "” đã hiển thị trở lại và nhận hồ sơ như bình thường.",
                     "Xem tin tuyển dụng", "/job/" + job.getId(),
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs."));
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters."));
         }
     }
 
@@ -344,9 +344,9 @@ public class NotificationService {
             this.emailService.sendNotice(hr.getEmail(), "Đánh giá mới cho " + company.getName() + " – " + review.getRating() + "/5", Notice.of(
                     "Công ty của bạn có đánh giá mới",
                     hr.getName(),
-                    "Một ứng viên vừa đánh giá " + company.getName() + " trên itjobs. Đánh giá hiển thị công khai trên trang công ty.",
+                    "Một ứng viên vừa đánh giá " + company.getName() + " trên jobhunters. Đánh giá hiển thị công khai trên trang công ty.",
                     "Xem đánh giá", "/company/" + company.getId(),
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs.")
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters.")
                     .details(details).note("Nội dung", review.getContent()));
         }
     }
@@ -363,7 +363,7 @@ public class NotificationService {
                     hr.getName(),
                     "Sau ngày hết hạn, tin sẽ không còn nhận hồ sơ. Gia hạn bằng cách cập nhật ngày kết thúc nếu bạn vẫn đang tuyển.",
                     "Gia hạn tin tuyển dụng", "/admin/job",
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs.")
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters.")
                     .details(details));
         }
     }
@@ -383,7 +383,7 @@ public class NotificationService {
                     company.getName() + " nhận được " + resumes.size() + " hồ sơ mới cho " + perJob.size()
                             + " vị trí. Xem CV và chuyển hồ sơ sang bước tiếp theo trong trang quản lý.",
                     "Xem hồ sơ ứng tuyển", "/admin/resume",
-                    "Bạn nhận được email tổng hợp này mỗi sáng khi có hồ sơ mới, vì là nhà tuyển dụng của " + company.getName() + " trên itjobs.")
+                    "Bạn nhận được email tổng hợp này mỗi sáng khi có hồ sơ mới, vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters.")
                     .details(details));
         }
     }
@@ -397,7 +397,7 @@ public class NotificationService {
                 user.getName(),
                 "Các việc làm bạn đã lưu sẽ đóng nhận hồ sơ trong 2 ngày tới. Ứng tuyển ngay để không bỏ lỡ.",
                 "Xem việc làm đã lưu", "/job/" + jobs.get(0).getId(),
-                "Bạn nhận được email này vì đã lưu các việc làm trên itjobs.")
+                "Bạn nhận được email này vì đã lưu các việc làm trên jobhunters.")
                 .jobs("Sắp hết hạn", this.emailService.jobCards(jobs)));
     }
 
@@ -417,7 +417,7 @@ public class NotificationService {
                 resume.getUser() == null ? null : resume.getUser().getName(),
                 "Chúc bạn phỏng vấn thật tốt! Hãy vào phòng họp đúng giờ và kiểm tra micro, camera trước đó.",
                 "Vào phòng họp", link,
-                "Bạn nhận được email này vì đã ứng tuyển và được mời phỏng vấn trên itjobs.")
+                "Bạn nhận được email này vì đã ứng tuyển và được mời phỏng vấn trên jobhunters.")
                 .details(details));
         details.put("Ứng viên", resume.getUser() == null ? resume.getEmail() : resume.getUser().getName());
         for (User hr : hrOf(company)) {
@@ -426,7 +426,7 @@ public class NotificationService {
                     hr.getName(),
                     "Nhắc bạn lịch phỏng vấn đã hẹn với ứng viên bên dưới.",
                     "Vào phòng họp", link,
-                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên itjobs.")
+                    "Bạn nhận được email này vì là nhà tuyển dụng của " + company.getName() + " trên jobhunters.")
                     .details(details));
         }
     }
@@ -450,7 +450,7 @@ public class NotificationService {
                     user.getName(),
                     "Cảm ơn bạn. " + order.itemLabel() + " đã được kích hoạt và không tự động gia hạn. Email này là biên nhận cho giao dịch của bạn.",
                     "Mở trang dịch vụ", "/admin/dich-vu",
-                    "Bạn nhận được email này vì đã mua dịch vụ nhà tuyển dụng trên itjobs.")
+                    "Bạn nhận được email này vì đã mua dịch vụ nhà tuyển dụng trên jobhunters.")
                     .details(details));
             return;
         }
@@ -460,7 +460,7 @@ public class NotificationService {
                 "Cảm ơn bạn đã nâng cấp. Gói " + order.getPlan().getLabel()
                         + " đã được kích hoạt và dùng trong 30 ngày, không tự động gia hạn. Email này là biên nhận cho giao dịch của bạn.",
                 "Tìm việc ngay", "/job",
-                "Bạn nhận được email này vì đã thanh toán gói Premium trên itjobs.")
+                "Bạn nhận được email này vì đã thanh toán gói Premium trên jobhunters.")
                 .details(details));
     }
 
@@ -489,7 +489,7 @@ public class NotificationService {
                     "Gói " + order.getPlan().getLabel() + " của bạn sẽ hết hạn vào " + DAY.format(order.getEndsAt())
                             + ". Gia hạn trước ngày này để giữ hạn mức kỹ năng nhận việc qua email, việc làm đã lưu và huy hiệu Premium.",
                     "Gia hạn ngay", "/?goi=1",
-                    "Bạn nhận được email này vì đang dùng gói Premium trên itjobs.")
+                    "Bạn nhận được email này vì đang dùng gói Premium trên jobhunters.")
                     .details(details));
             sent++;
         }

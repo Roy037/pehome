@@ -58,7 +58,7 @@ class EmailLogoTests {
     void anHttpsServerLinksTheLogoInstead() throws Exception {
         String mime = sent("https://api.itjobs.vn/");
         assertFalse(mime.contains("Content-ID: <logo>"), "nothing is attached");
-        assertTrue(mime.contains("https://api.itjobs.vn/mail/itjobs-logo.png"));
+        assertTrue(mime.contains("https://api.itjobs.vn/mail/jobhunters-logo.png"));
         assertTrue(mime.contains("text/plain"));
     }
 }

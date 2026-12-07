@@ -78,7 +78,7 @@ public class ZalopayService {
         body.put("app_user", user);
         body.put("app_time", time);
         body.put("amount", order.getAmount()); // ZaloPay takes VND directly, unlike VNPay's amount * 100.
-        body.put("description", "itjobs - Thanh toan " + order.itemName());
+        body.put("description", "jobhunters - Thanh toan " + order.itemName());
         body.put("expire_duration_seconds", VnpayService.PAY_WINDOW_MINUTES * 60);
         body.put("embed_data", embed);
         body.put("item", item);
