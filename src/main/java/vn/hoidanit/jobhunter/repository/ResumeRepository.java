@@ -1,6 +1,7 @@
 package vn.hoidanit.jobhunter.repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,6 +18,9 @@ public interface ResumeRepository extends JpaRepository<Resume, Long>,
     boolean existsByUserIdAndJobId(long userId, long jobId);
 
     boolean existsByJobId(long jobId);
+
+    @Query("select r.job.id, count(r) from Resume r where r.job.id in :ids group by r.job.id")
+    List<Object[]> countByJobIds(@Param("ids") Collection<Long> ids);
 
     boolean existsByUserId(long userId);
 

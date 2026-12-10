@@ -128,6 +128,7 @@ public class DatabaseInitializer implements CommandLineRunner {
                 new Permission("Get job reports with pagination", "/api/v1/job-reports", "GET", "JOB_REPORTS"),
                 new Permission("Get orders with pagination", "/api/v1/orders", "GET", "ORDERS"),
                 new Permission("Get platform statistics", "/api/v1/admin/stats", "GET", "STATS"),
+                new Permission("Get revenue between two dates", "/api/v1/admin/stats/revenue", "GET", "STATS"),
                 new Permission("Lock a job post", "/api/v1/jobs/{id}/lock", "PUT", "JOBS"),
                 new Permission("Unlock a job post", "/api/v1/jobs/{id}/unlock", "PUT", "JOBS"),
                 new Permission("Search the talent directory", "/api/v1/talents", "GET", "TALENTS"),

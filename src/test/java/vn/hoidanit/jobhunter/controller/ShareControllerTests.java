@@ -69,7 +69,7 @@ class ShareControllerTests {
         job("QA", null);
         ExtendedModelMap model = new ExtendedModelMap();
         this.controller.job(7L, model, new MockHttpServletResponse());
-        assertEquals("https://api.itjobs.vn/mail/itjobs-logo.png", model.get("image"));
+        assertEquals("https://api.itjobs.vn/mail/jobhunters-logo.png", model.get("image"));
     }
 
     @Test

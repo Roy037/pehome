@@ -87,7 +87,7 @@ class NotificationTargetsTests {
         verify(mail).sendNotice(eq("a@example.com"), any(), notice.capture());
         assertNull(notice.getValue().ctaPath());
         notifications.accountUnlocked(user);
-        verify(mail).sendNotice(eq("a@example.com"), eq("Tài khoản itjobs của bạn đã được mở khóa"), any());
+        verify(mail).sendNotice(eq("a@example.com"), eq("Tài khoản jobhunters của bạn đã được mở khóa"), any());
     }
 
     @Test

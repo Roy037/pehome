@@ -129,13 +129,7 @@ public class AuthController {
                 this.userService.updateUserToken(refresh_token, loginDto.getUsername());
 
                 // set cookies
-                ResponseCookie resCookies = ResponseCookie
-                                .from("refresh_token", refresh_token)
-                                .httpOnly(true)
-                                .secure(true)
-                                .path("/")
-                                .maxAge(refreshTokenExpiration)
-                                .build();
+                ResponseCookie resCookies = this.securityUtil.refreshCookie(refresh_token, refreshTokenExpiration);
 
                 return ResponseEntity.ok()
                                 .header(HttpHeaders.SET_COOKIE, resCookies.toString())
@@ -201,13 +195,7 @@ public class AuthController {
                 this.userService.updateUserToken(new_refresh_token, email);
 
                 // set cookies
-                ResponseCookie resCookies = ResponseCookie
-                                .from("refresh_token", new_refresh_token)
-                                .httpOnly(true)
-                                .secure(true)
-                                .path("/")
-                                .maxAge(refreshTokenExpiration)
-                                .build();
+                ResponseCookie resCookies = this.securityUtil.refreshCookie(new_refresh_token, refreshTokenExpiration);
 
                 return ResponseEntity.ok()
                                 .header(HttpHeaders.SET_COOKIE, resCookies.toString())
@@ -228,13 +216,7 @@ public class AuthController {
                 this.userService.updateUserToken(null, email);
 
                 // remove refresh token cookie
-                ResponseCookie deleteSpringCookie = ResponseCookie
-                                .from("refresh_token", null)
-                                .httpOnly(true)
-                                .secure(true)
-                                .path("/")
-                                .maxAge(0)
-                                .build();
+                ResponseCookie deleteSpringCookie = this.securityUtil.refreshCookie(null, 0);
 
                 return ResponseEntity.ok()
                                 .header(HttpHeaders.SET_COOKIE, deleteSpringCookie.toString())

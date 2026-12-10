@@ -84,7 +84,7 @@ class MomoServiceTests {
             assertEquals(99000, create.path("amount").asLong());
             assertEquals("http://localhost:3000/?payment=momo&txnRef=MM123", create.path("redirectUrl").asText());
             String raw = "accessKey=test-access&amount=99000&extraData=&ipnUrl=https://api.itjobs.test/api/v1/payments/momo-ipn"
-                    + "&orderId=MM123&orderInfo=itjobs - Thanh toan goi Standard&partnerCode=TESTPARTNER"
+                    + "&orderId=MM123&orderInfo=jobhunters - Thanh toan goi Standard&partnerCode=TESTPARTNER"
                     + "&redirectUrl=http://localhost:3000/?payment=momo&txnRef=MM123&requestId=MM123&requestType=captureWallet";
             assertEquals(Hmac.signHex("test-momo-secret".getBytes(StandardCharsets.UTF_8), raw), create.path("signature").asText());
             assertEquals(0, service.query("MM123").path("resultCode").asInt());

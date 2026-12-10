@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${heading}">Thông báo từ itjobs</title>
+    <title th:text="${heading}">Thông báo từ jobhunters</title>
 </head>
 <!-- One layout for every account / application / payment notice: heading, text, optional details, note, job cards and button. -->
 <body style="margin:0;padding:0;background:#FFF7EF;font-family:Arial,Helvetica,sans-serif;color:#1F1A16;">
@@ -47,7 +47,7 @@
                 <tr th:replace="~{fragments :: jobs(${jobs})}"></tr>
                 <tr th:if="${ctaUrl != null}">
                     <td align="center" style="padding:22px 32px 4px;">
-                        <a th:href="${ctaUrl}" href="#" th:text="${ctaLabel}" style="display:inline-block;padding:11px 24px;background:#E3763C;color:#1F1409;font-weight:700;font-size:14px;text-decoration:none;border-radius:8px;">Mở itjobs</a>
+                        <a th:href="${ctaUrl}" href="#" th:text="${ctaLabel}" style="display:inline-block;padding:11px 24px;background:#E3763C;color:#1F1409;font-weight:700;font-size:14px;text-decoration:none;border-radius:8px;">Mở jobhunters</a>
                     </td>
                 </tr>
                 <tr>

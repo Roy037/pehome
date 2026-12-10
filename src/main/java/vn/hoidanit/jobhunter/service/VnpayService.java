@@ -85,7 +85,7 @@ public class VnpayService {
         params.put("vnp_Amount", String.valueOf(order.getAmount() * 100));
         params.put("vnp_CurrCode", "VND");
         params.put("vnp_TxnRef", order.getTxnRef());
-        params.put("vnp_OrderInfo", "Thanh toan " + order.itemName() + " itjobs");
+        params.put("vnp_OrderInfo", "Thanh toan " + order.itemName() + " jobhunters");
         params.put("vnp_OrderType", "other");
         params.put("vnp_Locale", "vn");
         if (order.getMethod() != null && order.getMethod().getVnpayBankCode() != null) {

@@ -1,0 +1,20 @@
+meta {
+  name: Admin: revenue between two dates
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/admin/stats/revenue?from=2026-06-01&to=2026-12-07
+  body: none
+  auth: inherit
+}
+
+params:query {
+  from: 2026-06-01
+  to: 2026-12-07
+}
+
+docs {
+  SUPER_ADMIN only (permission STATS). Paid revenue between two days in Vietnam time, both included: total, paid order count, sales per plan and product, and a series that is daily for ranges up to 31 days and monthly beyond. from after to, or a range over 5 years, is a 400.
+}

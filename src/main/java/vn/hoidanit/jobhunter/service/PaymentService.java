@@ -443,7 +443,7 @@ public class PaymentService {
         params.put("vnp_Amount", String.valueOf(order.getAmount() * 100));
         params.put("vnp_BankCode", "NCB");
         params.put("vnp_CardType", "ATM");
-        params.put("vnp_OrderInfo", "Thanh toan " + order.itemName() + " itjobs");
+        params.put("vnp_OrderInfo", "Thanh toan " + order.itemName() + " jobhunters");
         params.put("vnp_PayDate", STAMP.format(ZonedDateTime.now(VIETNAM)));
         params.put("vnp_ResponseCode", success ? "00" : "24");
         params.put("vnp_TransactionNo", String.valueOf(10_000_000 + this.random.nextInt(89_999_999)));

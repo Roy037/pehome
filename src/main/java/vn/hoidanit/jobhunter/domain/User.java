@@ -69,6 +69,14 @@ public class User {
     @Column(columnDefinition = "MEDIUMTEXT")
     private String refreshToken;
 
+    // set once the candidate opens the bot link and presses Start; job alerts then also go to this chat
+    @JsonIgnore
+    private Long telegramChatId;
+
+    @JsonIgnore
+    @Column(length = 64)
+    private String telegramLinkToken;
+
     private Instant createdAt;
     private Instant updatedAt;
     private String createdBy;

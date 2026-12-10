@@ -112,8 +112,7 @@ public class OAuthController {
             session.setUser(ResLoginDTO.UserLogin.from(user));
             String refreshToken = this.securityUtil.createRefreshToken(user.getEmail(), session);
             this.userService.updateUserToken(refreshToken, user.getEmail());
-            response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("refresh_token", refreshToken)
-                    .httpOnly(true).secure(true).path("/").maxAge(this.refreshTokenExpiration).build().toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, this.securityUtil.refreshCookie(refreshToken, this.refreshTokenExpiration).toString());
             response.sendRedirect(this.frontendUrl + "/dang-nhap-xong?next=" + URLEncoder.encode(next, StandardCharsets.UTF_8));
         } catch (OAuthException e) {
             log.warn("OAuth sign-in with {} refused ({}): {}", provider, e.code(), e.getMessage());

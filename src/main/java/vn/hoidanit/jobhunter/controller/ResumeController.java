@@ -144,6 +144,13 @@ public class ResumeController {
         return ResponseEntity.ok().body(null);
     }
 
+    @PostMapping("/resumes/{id}/withdraw")
+    @ApiMessage("Withdraw my application")
+    public ResponseEntity<Void> withdraw(@PathVariable("id") long id) throws IdInvalidException, PermissionException {
+        this.resumeService.withdraw(id);
+        return ResponseEntity.ok().body(null);
+    }
+
     @GetMapping("/resumes/{id}")
     @ApiMessage("Fetch a resume by id")
     public ResponseEntity<ResFetchResumeDTO> fetchById(@PathVariable("id") long id)

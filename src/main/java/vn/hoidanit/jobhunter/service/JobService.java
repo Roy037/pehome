@@ -3,7 +3,9 @@ package vn.hoidanit.jobhunter.service;
 import vn.hoidanit.jobhunter.repository.ResumeRepository;
 import vn.hoidanit.jobhunter.util.error.ConflictException;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -286,8 +288,9 @@ public class JobService {
 
     public ResultPaginationDTO fetchAll(Specification<Job> spec, Pageable pageable) {
         User me = this.userService.currentUserOrNull();
-        if (!UserService.isSuperAdmin(me)) {
-            Long mine = me != null && me.getCompany() != null ? me.getCompany().getId() : null;
+        boolean admin = UserService.isSuperAdmin(me);
+        Long mine = me != null && me.getCompany() != null ? me.getCompany().getId() : null;
+        if (!admin) {
             // the public sees open posts of approved companies; an employer also sees every post of their own company
             Specification<Job> visible = (root, query, cb) -> {
                 Join<Job, Company> company = root.join("company", JoinType.LEFT);
@@ -298,6 +301,16 @@ public class JobService {
             spec = visible.and(spec);
         }
         Page<Job> pageUser = this.jobRepository.findAll(spec, pageable);
+        List<Job> counted = pageUser.getContent().stream()
+                .filter(job -> admin || (mine != null && job.getCompany() != null && mine.equals(job.getCompany().getId())))
+                .toList();
+        if (!counted.isEmpty()) {
+            Map<Long, Long> counts = new HashMap<>();
+            for (Object[] row : this.resumeRepository.countByJobIds(counted.stream().map(Job::getId).toList())) {
+                counts.put((Long) row[0], (Long) row[1]);
+            }
+            counted.forEach(job -> job.setApplicants(counts.getOrDefault(job.getId(), 0L)));
+        }
 
         ResultPaginationDTO rs = new ResultPaginationDTO();
         ResultPaginationDTO.Meta mt = new ResultPaginationDTO.Meta();

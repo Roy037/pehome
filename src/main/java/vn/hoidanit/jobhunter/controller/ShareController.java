@@ -59,7 +59,7 @@ public class ShareController {
         if (company == null || !this.companyService.isVisible(company)) {
             return "redirect:" + site("/company");
         }
-        String description = company.getDescription() == null ? "Xem hồ sơ công ty và các vị trí đang tuyển trên itjobs."
+        String description = company.getDescription() == null ? "Xem hồ sơ công ty và các vị trí đang tuyển trên jobhunters."
                 : plain(company.getDescription(), 200);
         return page(model, response, company.getName(), description, company, site("/company/" + id),
                 base() + "/share/company/" + id);
@@ -68,7 +68,7 @@ public class ShareController {
     private String page(Model model, HttpServletResponse response, String title, String description, Company company,
             String target, String self) {
         String logo = company == null || company.getLogo() == null || company.getLogo().isBlank()
-                ? base() + "/mail/itjobs-logo.png"
+                ? base() + "/mail/jobhunters-logo.png"
                 : base() + "/storage/company/" + company.getLogo();
         model.addAttribute("title", title);
         model.addAttribute("description", description);

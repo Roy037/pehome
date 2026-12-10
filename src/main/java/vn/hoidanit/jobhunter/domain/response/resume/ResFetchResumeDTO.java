@@ -1,5 +1,7 @@
 package vn.hoidanit.jobhunter.domain.response.resume;
 
+import vn.hoidanit.jobhunter.util.constant.WorkModeEnum;
+
 import java.time.Instant;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -54,5 +56,11 @@ public class ResFetchResumeDTO {
     public static class JobResume {
         private long id;
         private String name;
+        private String location;
+        private double salary;
+        private Double salaryMax;
+        private WorkModeEnum workMode;
+        private String companyLogo;
+        private java.util.List<String> skills;
     }
 }
