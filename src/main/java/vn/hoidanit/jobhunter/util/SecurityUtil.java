@@ -11,6 +11,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -48,6 +49,23 @@ public class SecurityUtil {
 
     @Value("${hoidanit.jwt.refresh-token-validity-in-seconds}")
     private long refreshTokenExpiration;
+
+    @Value("${app.frontend-url:http://localhost:3000}")
+    private String frontendUrl;
+
+    /**
+     * The refresh-token cookie. Secure only when the site is served over https: Safari drops Secure cookies that
+     * come from http://localhost, which broke social sign-in there (it needs this cookie right after the redirect).
+     */
+    public ResponseCookie refreshCookie(String token, long maxAgeSeconds) {
+        return ResponseCookie.from("refresh_token", token)
+                .httpOnly(true)
+                .secure(this.frontendUrl != null && this.frontendUrl.startsWith("https"))
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(maxAgeSeconds)
+                .build();
+    }
 
     public String createAccessToken(String email, ResLoginDTO dto) {
         ResLoginDTO.UserInsideToken userToken = new ResLoginDTO.UserInsideToken();
