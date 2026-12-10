@@ -22,9 +22,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
     // Any signed-in user may manage their own job-alert subscription and apply for jobs; everything else is permission-checked.
     private static final Set<String> SELF_SERVICE = Set.of(
             "POST /api/v1/subscribers", "PUT /api/v1/subscribers", "POST /api/v1/subscribers/skills",
+            "GET /api/v1/subscribers/history",
             // a signed-in user may also follow the unsubscribe link from their e-mail
             "POST /api/v1/subscribers/unsubscribe",
-            "POST /api/v1/resumes", "POST /api/v1/resumes/by-user",
+            "POST /api/v1/resumes", "POST /api/v1/resumes/by-user", "POST /api/v1/resumes/{id}/withdraw",
             // authorised inside the controller (owner, the job's company, or SUPER_ADMIN)
             "GET /api/v1/resumes/{id}/document", "GET /api/v1/resumes/check-applied");
 

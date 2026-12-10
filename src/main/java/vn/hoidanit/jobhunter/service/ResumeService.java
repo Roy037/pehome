@@ -337,6 +337,24 @@ public class ResumeService {
         this.resumeRepository.deleteById(id);
     }
 
+    // still waiting on the employer: the applicant may take these back; a decided application stays on record
+    static final java.util.Set<ResumeStateEnum> WITHDRAWABLE = java.util.EnumSet.of(ResumeStateEnum.PENDING,
+            ResumeStateEnum.REVIEWING, ResumeStateEnum.SHORTLISTED, ResumeStateEnum.INTERVIEW);
+
+    /** The applicant withdraws their own application; they may apply to the job again afterwards. */
+    public void withdraw(long id) throws IdInvalidException, PermissionException {
+        Resume resume = this.resumeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Hồ sơ ứng tuyển không tồn tại."));
+        User me = this.userService.handleGetCurrentUser();
+        if (resume.getUser() == null || resume.getUser().getId() != me.getId()) {
+            throw new PermissionException("Bạn chỉ rút được hồ sơ của chính mình.");
+        }
+        if (!WITHDRAWABLE.contains(resume.getStatus())) {
+            throw new ConflictException("Hồ sơ đã có kết quả nên không rút được nữa.");
+        }
+        this.resumeRepository.delete(resume);
+    }
+
     // The candidate's own list: everything except the employer's private evaluation.
     public ResFetchResumeDTO getResumeForCandidate(Resume resume) {
         ResFetchResumeDTO res = getResume(resume);
@@ -367,7 +385,10 @@ public class ResumeService {
         }
 
         res.setUser(new ResFetchResumeDTO.UserResume(resume.getUser().getId(), resume.getUser().getName()));
-        res.setJob(new ResFetchResumeDTO.JobResume(resume.getJob().getId(), resume.getJob().getName()));
+        Job job = resume.getJob();
+        res.setJob(new ResFetchResumeDTO.JobResume(job.getId(), job.getName(), job.getLocation(), job.getSalary(),
+                job.getSalaryMax(), job.getWorkMode(), job.getCompany() == null ? null : job.getCompany().getLogo(),
+                job.getSkills() == null ? List.of() : job.getSkills().stream().map(skill -> skill.getName()).toList()));
 
         return res;
     }

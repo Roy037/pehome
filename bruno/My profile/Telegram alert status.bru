@@ -1,0 +1,11 @@
+meta {
+  name: Telegram alert status
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/me/telegram
+  body: none
+  auth: inherit
+}

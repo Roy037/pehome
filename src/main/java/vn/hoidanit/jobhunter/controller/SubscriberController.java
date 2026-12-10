@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.turkraft.springfilter.boot.Filter;
 
 import jakarta.validation.Valid;
+import vn.hoidanit.jobhunter.domain.JobAlertSend;
 import vn.hoidanit.jobhunter.domain.Subscriber;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
@@ -157,6 +158,13 @@ public class SubscriberController {
     @ApiMessage("Send the job alert digest now")
     public ResponseEntity<java.util.Map<String, Integer>> sendDigest() {
         return ResponseEntity.ok(java.util.Map.of("sent", this.jobAlertService.sendDigest()));
+    }
+
+    // the "recent sends" list of the candidate's own job alert
+    @GetMapping("/subscribers/history")
+    @ApiMessage("Fetch my recent job alert e-mails")
+    public ResponseEntity<java.util.List<JobAlertSend>> history() {
+        return ResponseEntity.ok(this.jobAlertService.history(SecurityUtil.getCurrentUserLogin().orElse("")));
     }
 
     @PostMapping("/subscribers/skills")

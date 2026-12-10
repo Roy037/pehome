@@ -1,0 +1,11 @@
+meta {
+  name: Disconnect Telegram
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/me/telegram
+  body: none
+  auth: inherit
+}

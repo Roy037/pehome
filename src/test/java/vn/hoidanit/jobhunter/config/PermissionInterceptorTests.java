@@ -78,6 +78,8 @@ class PermissionInterceptorTests {
     void applyingAndPublicReadsNeedNoPermission() throws Exception {
         assertTrue(call("POST", "/api/v1/resumes"));
         assertTrue(call("POST", "/api/v1/subscribers"));
+        assertTrue(call("GET", "/api/v1/subscribers/history"));
+        assertTrue(call("POST", "/api/v1/resumes/{id}/withdraw"));
         assertTrue(call("GET", "/api/v1/jobs/{id}"));
         assertTrue(call("GET", "/api/v1/companies"));
         assertThrows(PermissionException.class, () -> call("POST", "/api/v1/jobs"));

@@ -12,6 +12,8 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     User findByEmail(String email);
     boolean existsByEmail(String email);
 
+    User findByTelegramLinkToken(String token);
+
     User findByRefreshTokenAndEmail(String token, String email);
 
     List<User> findByCompany(Company company);

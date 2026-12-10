@@ -1380,6 +1380,58 @@
                         },
                         "description": "Any signed-in account (also employers and admins). Upload the picture first with \"Files / Upload avatar\" and send the stored file name; an empty string removes the photo."
                     }
+                },
+                {
+                    "name": "Telegram alert status",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/me/telegram",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "me",
+                                "telegram"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Telegram bot link",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/me/telegram/link",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "me",
+                                "telegram",
+                                "link"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Disconnect Telegram",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/me/telegram",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "me",
+                                "telegram"
+                            ]
+                        }
+                    }
                 }
             ]
         },
@@ -1674,6 +1726,24 @@
                             }
                         },
                         "description": "Employer of the job's company or SUPER_ADMIN. score 1-10 is required; remark is optional (max 2000 chars). Never visible to the candidate."
+                    }
+                },
+                {
+                    "name": "Withdraw my application",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/resumes/1/withdraw",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "resumes",
+                                "1",
+                                "withdraw"
+                            ]
+                        }
                     }
                 },
                 {
@@ -2241,12 +2311,29 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n  \"id\": 1,\n  \"email\": \"admin@gmail.com\",\n  \"name\": \"Admin\",\n  \"skills\": [\n    {\n      \"id\": 1\n    },\n    {\n      \"id\": 2\n    }\n  ]\n}",
+                            "raw": "{\n  \"id\": 1,\n  \"email\": \"admin@gmail.com\",\n  \"name\": \"Admin\",\n  \"skills\": [\n    {\n      \"id\": 1\n    },\n    {\n      \"id\": 2\n    }\n  ],\n  \"location\": \"HOCHIMINH\",\n  \"workModes\": [\n    \"REMOTE\",\n    \"HYBRID\"\n  ],\n  \"minSalary\": 20000000,\n  \"frequency\": \"EVERY_3_DAYS\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
                                 }
                             }
+                        }
+                    }
+                },
+                {
+                    "name": "My alert send history",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/subscribers/history",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "subscribers",
+                                "history"
+                            ]
                         }
                     }
                 },

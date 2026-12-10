@@ -19,6 +19,8 @@ import vn.hoidanit.jobhunter.domain.response.email.ResEmailJob;
 import vn.hoidanit.jobhunter.repository.JobRepository;
 import vn.hoidanit.jobhunter.repository.SkillRepository;
 import vn.hoidanit.jobhunter.repository.SubscriberRepository;
+import vn.hoidanit.jobhunter.util.constant.AlertFrequencyEnum;
+import vn.hoidanit.jobhunter.util.constant.WorkModeEnum;
 
 @Service
 public class SubscriberService {
@@ -59,6 +61,13 @@ public class SubscriberService {
             subs.setSkills(dbSkills);
         }
 
+        if (subs.getWorkModes() == null) {
+            subs.setWorkModes(List.of());
+        }
+        if (subs.getFrequency() == null) {
+            subs.setFrequency(AlertFrequencyEnum.WEEKLY);
+        }
+        applyPreferences(subs, subs); // trims the location, drops a zero minimum
         subs = this.subscriberRepository.save(subs);
         this.notificationService.newsletterJoined(subs);
         return subs;
@@ -74,6 +83,7 @@ public class SubscriberService {
             List<Skill> dbSkills = this.skillRepository.findByIdIn(reqSkills);
             subsDB.setSkills(dbSkills);
         }
+        applyPreferences(subsDB, subsRequest);
         return this.subscriberRepository.save(subsDB);
     }
 
@@ -88,6 +98,29 @@ public class SubscriberService {
         rs.setMeta(meta);
         rs.setResult(page.getContent());
         return rs;
+    }
+
+    /**
+     * Copies the alert preferences a request carries. Left out (null) keeps the stored value, so the short footer
+     * form that only sends skills cannot wipe them; an empty location or list, or a minimum of 0, means "any".
+     */
+    static void applyPreferences(Subscriber target, Subscriber request) {
+        String location = request.getLocation();
+        List<WorkModeEnum> modes = request.getWorkModes();
+        Double minSalary = request.getMinSalary();
+        AlertFrequencyEnum frequency = request.getFrequency();
+        if (location != null) {
+            target.setLocation(location.isBlank() ? null : location.trim());
+        }
+        if (modes != null) {
+            target.setWorkModes(modes.stream().distinct().toList());
+        }
+        if (minSalary != null) {
+            target.setMinSalary(minSalary > 0 ? minSalary : null);
+        }
+        if (frequency != null) {
+            target.setFrequency(frequency);
+        }
     }
 
     public Subscriber updateById(Subscriber subsDB, Subscriber req) {

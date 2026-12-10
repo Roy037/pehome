@@ -1,0 +1,11 @@
+meta {
+  name: My alert send history
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/subscribers/history
+  body: none
+  auth: inherit
+}
