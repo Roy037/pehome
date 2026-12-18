@@ -195,6 +195,7 @@ public class JobService {
         jobInDB.setLevel(j.getLevel());
         jobInDB.setEmploymentType(j.getEmploymentType());
         jobInDB.setWorkMode(j.getWorkMode());
+        jobInDB.setDescription(j.getDescription());
         jobInDB.setStartDate(j.getStartDate());
         jobInDB.setEndDate(j.getEndDate());
         jobInDB.setActive(j.isActive());
