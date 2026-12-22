@@ -132,7 +132,7 @@ public class NotificationService {
         this.emailService.sendNotice(employer.getEmail(), "Đã nhận đăng ký nhà tuyển dụng – " + company.getName(), Notice.of(
                 "Chúng tôi đã nhận đăng ký của bạn",
                 employer.getName(),
-                "Cảm ơn bạn đã chọn jobhunters. Thông tin công ty " + company.getName()
+                "Cảm ơn bạn đã chọn jobhunters. Thông tin của " + company.getName()
                         + " đang chờ duyệt; bạn sẽ nhận email ngay khi có kết quả. Hãy xác thực email của bạn bằng nút bên dưới (liên kết có hiệu lực 48 giờ) và hoàn thiện hồ sơ công ty để được duyệt nhanh hơn.",
                 "Xác thực email", verifyPath,
                 "Nếu bạn không đăng ký tài khoản nhà tuyển dụng trên jobhunters, hãy bỏ qua email này."));
@@ -219,7 +219,7 @@ public class NotificationService {
 
     public void companyApproved(Company company) {
         for (User hr : hrOf(company)) {
-            this.emailService.sendNotice(hr.getEmail(), "Công ty " + company.getName() + " đã được duyệt", Notice.of(
+            this.emailService.sendNotice(hr.getEmail(), "Đã duyệt công ty: " + company.getName(), Notice.of(
                     "Công ty của bạn đã được duyệt",
                     hr.getName(),
                     company.getName() + " đã hiển thị công khai trên jobhunters. Bạn có thể đăng tin tuyển dụng và nhận hồ sơ ứng viên ngay bây giờ.",
@@ -230,7 +230,7 @@ public class NotificationService {
 
     public void companyRejected(Company company) {
         for (User hr : hrOf(company)) {
-            this.emailService.sendNotice(hr.getEmail(), "Thông tin công ty " + company.getName() + " cần được cập nhật", Notice.of(
+            this.emailService.sendNotice(hr.getEmail(), "Cần cập nhật thông tin công ty: " + company.getName(), Notice.of(
                     "Thông tin công ty chưa được duyệt",
                     hr.getName(),
                     "Chúng tôi chưa thể duyệt " + company.getName()
