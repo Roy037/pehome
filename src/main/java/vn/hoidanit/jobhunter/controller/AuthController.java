@@ -1,5 +1,7 @@
 package vn.hoidanit.jobhunter.controller;
 
+import java.time.Duration;
+import java.time.Instant;
 import vn.hoidanit.jobhunter.domain.request.ReqForgotPasswordDTO;
 import vn.hoidanit.jobhunter.domain.request.ReqResetPasswordDTO;
 import vn.hoidanit.jobhunter.domain.request.ReqVerifyEmailDTO;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.core.Authentication;
@@ -46,6 +49,7 @@ import vn.hoidanit.jobhunter.util.error.PermissionException;
 @RestController
 @RequestMapping("/api/v1")
 public class AuthController {
+        private static final Duration REFRESH_ROTATION = Duration.ofDays(1);
 
         private final AuthenticationManagerBuilder authenticationManagerBuilder;
         private final SecurityUtil securityUtil;
@@ -99,6 +103,9 @@ public class AuthController {
                         authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
                 } catch (AuthenticationException e) {
                         this.loginThrottle.failed(loginDto.getUsername());
+                        if (e instanceof BadCredentialsException) {
+                                throw new BadCredentialsException("Email hoặc mật khẩu không đúng.");
+                        }
                         throw e;
                 }
                 this.loginThrottle.succeeded(loginDto.getUsername());
@@ -188,11 +195,12 @@ public class AuthController {
                 String access_token = this.securityUtil.createAccessToken(email, res);
                 res.setAccessToken(access_token);
 
-                // create refresh token
-                String new_refresh_token = this.securityUtil.createRefreshToken(email, res);
-
-                // update user
-                this.userService.updateUserToken(new_refresh_token, email);
+                // rotate once a day only: two refreshes at the same moment must not invalidate each other
+                String new_refresh_token = refresh_token;
+                if (decodedToken.getIssuedAt().isBefore(Instant.now().minus(REFRESH_ROTATION))) {
+                        new_refresh_token = this.securityUtil.createRefreshToken(email, res);
+                        this.userService.updateUserToken(new_refresh_token, email);
+                }
 
                 // set cookies
                 ResponseCookie resCookies = this.securityUtil.refreshCookie(new_refresh_token, refreshTokenExpiration);
@@ -305,7 +313,7 @@ public class AuthController {
                         throw new ConflictException("Email " + req.getEmail() + " đã tồn tại, vui lòng sử dụng email khác.");
                 }
                 if (this.companyService.existsByName(req.getCompanyName())) {
-                        throw new ConflictException("Công ty " + req.getCompanyName() + " đã tồn tại trên hệ thống.");
+                        throw new ConflictException("Tên công ty \"" + req.getCompanyName() + "\" đã tồn tại trên hệ thống.");
                 }
                 if (this.companyService.existsByTaxCode(req.getTaxCode())) {
                         throw new ConflictException("Mã số thuế " + req.getTaxCode().trim() + " đã được đăng ký trên hệ thống.");
