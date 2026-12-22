@@ -56,6 +56,7 @@ public class Role {
                 : "";
 
         this.createdAt = Instant.now();
+        this.updatedAt = this.createdAt;
     }
 
     @PreUpdate

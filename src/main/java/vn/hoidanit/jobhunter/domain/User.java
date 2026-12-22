@@ -101,6 +101,7 @@ public class User {
                 : "";
 
         this.createdAt = Instant.now();
+        this.updatedAt = this.createdAt;
     }
 
     @PreUpdate

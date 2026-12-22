@@ -81,6 +81,7 @@ public class Resume {
                 : "";
 
         this.createdAt = Instant.now();
+        this.updatedAt = this.createdAt;
     }
 
     @PreUpdate
