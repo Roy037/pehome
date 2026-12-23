@@ -8,6 +8,7 @@ public class OAuthException extends RuntimeException {
     public static final String UNVERIFIED_EMAIL = "unverified_email";
     public static final String LOCKED = "locked";
     public static final String UNSUPPORTED_ACCOUNT = "unsupported_account";
+    public static final String NOT_EMPLOYER = "not_employer";
     public static final String FAILED = "failed";
 
     private final String code;

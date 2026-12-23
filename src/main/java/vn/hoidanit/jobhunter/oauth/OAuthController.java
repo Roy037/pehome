@@ -30,7 +30,7 @@ import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
 /**
  * Social sign-in. The browser is sent to the provider ({@code /authorize}), comes back to {@code /callback}, and is then
  * sent on to the site with a refresh-token cookie; the site turns that into an access token exactly like a page reload does.
- * Every failure ends on the log-in page as {@code /login?oauth_error=<code>}.
+ * Every failure ends on the log-in page it started from, with {@code ?oauth_error=<code>}.
  */
 @RestController
 @RequestMapping("/api/v1/auth/oauth")
@@ -76,7 +76,7 @@ public class OAuthController {
             HttpServletResponse response) throws IOException {
         OAuthProvider provider = OAuthProvider.fromCode(code).orElse(null);
         if (provider == null || !this.oauth.enabled(provider)) {
-            fail(response, OAuthException.DISABLED);
+            fail(response, OAuthException.DISABLED, isEmployer(next));
             return;
         }
         String nonce = this.oauthState.newNonce();
@@ -90,23 +90,24 @@ public class OAuthController {
             @CookieValue(name = STATE_COOKIE, required = false) String cookieNonce, HttpServletResponse response) throws IOException {
         response.addHeader(HttpHeaders.SET_COOKIE, stateCookie("", 0).toString()); // single use
         OAuthProvider provider = OAuthProvider.fromCode(code).orElse(null);
+        String next = this.oauthState.verify(state, cookieNonce).orElse(null);
+        boolean employer = isEmployer(next);
         if (provider == null || !this.oauth.enabled(provider)) {
-            fail(response, OAuthException.DISABLED);
+            fail(response, OAuthException.DISABLED, employer);
             return;
         }
         if (error != null) {
-            fail(response, "access_denied".equals(error) ? OAuthException.DENIED : OAuthException.FAILED);
+            fail(response, "access_denied".equals(error) ? OAuthException.DENIED : OAuthException.FAILED, employer);
             return;
         }
-        String next = this.oauthState.verify(state, cookieNonce).orElse(null);
         if (next == null || authCode == null || authCode.isBlank()) {
             log.warn("OAuth callback for {} rejected: bad state or no code", provider);
-            fail(response, OAuthException.FAILED);
+            fail(response, OAuthException.FAILED, employer);
             return;
         }
         try {
             Profile profile = this.oauth.exchange(provider, authCode);
-            User user = this.accounts.signIn(profile);
+            User user = this.accounts.signIn(profile, employer);
 
             ResLoginDTO session = new ResLoginDTO();
             session.setUser(ResLoginDTO.UserLogin.from(user));
@@ -116,15 +117,20 @@ public class OAuthController {
             response.sendRedirect(this.frontendUrl + "/dang-nhap-xong?next=" + URLEncoder.encode(next, StandardCharsets.UTF_8));
         } catch (OAuthException e) {
             log.warn("OAuth sign-in with {} refused ({}): {}", provider, e.code(), e.getMessage());
-            fail(response, e.code());
+            fail(response, e.code(), employer);
         } catch (RuntimeException e) {
             log.error("OAuth sign-in with {} failed", provider, e);
-            fail(response, OAuthException.FAILED);
+            fail(response, OAuthException.FAILED, employer);
         }
     }
 
-    private void fail(HttpServletResponse response, String code) throws IOException {
-        response.sendRedirect(this.frontendUrl + "/login?oauth_error=" + code);
+    /** The employer form asks to come back to the management area, the candidate form never does. */
+    private static boolean isEmployer(String next) {
+        return next != null && (next.equals("/admin") || next.startsWith("/admin/"));
+    }
+
+    private void fail(HttpServletResponse response, String code, boolean employer) throws IOException {
+        response.sendRedirect(this.frontendUrl + (employer ? "/nha-tuyen-dung/dang-nhap" : "/login") + "?oauth_error=" + code);
     }
 
     private ResponseCookie stateCookie(String nonce, long maxAgeSeconds) {

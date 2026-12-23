@@ -69,13 +69,13 @@ class OAuthAccountServiceTests {
         UserIdentity identity = new UserIdentity();
         identity.setUser(user);
         when(identities.findByProviderAndProviderUserId(OAuthProvider.GOOGLE, "sub-1")).thenReturn(Optional.of(identity));
-        assertSame(user, service.signIn(profile("other@example.com", true)), "the link wins over whatever e-mail the provider shows today");
+        assertSame(user, service.signIn(profile("other@example.com", true), false), "the link wins over whatever e-mail the provider shows today");
         verify(identities, never()).save(any());
     }
 
     @Test
     void aNewVisitorGetsAVerifiedCandidateAccountAndAWelcome() {
-        User created = service.signIn(profile("Ann@Example.com", true));
+        User created = service.signIn(profile("Ann@Example.com", true), false);
         assertEquals("ann@example.com", created.getEmail(), "e-mails are stored lower-case");
         assertEquals("Ann Nguyen", created.getName());
         assertTrue(created.isEmailVerified());
@@ -92,7 +92,7 @@ class OAuthAccountServiceTests {
     void aVerifiedExistingAccountIsLinkedAndKeepsItsPassword() {
         User user = existing(true);
         String password = user.getPassword();
-        assertSame(user, service.signIn(profile("ann@example.com", true)));
+        assertSame(user, service.signIn(profile("ann@example.com", true), false));
         assertEquals(password, user.getPassword());
         verify(identities).save(any(UserIdentity.class));
         verify(notifications, never()).welcomeSocial(any(), any());
@@ -102,7 +102,7 @@ class OAuthAccountServiceTests {
     void anUnprovenExistingAccountLosesItsPasswordBeforeTheLinkIsMade() {
         User user = existing(false);
         String password = user.getPassword();
-        service.signIn(profile("ann@example.com", true));
+        service.signIn(profile("ann@example.com", true), false);
         assertNotEquals(password, user.getPassword(), "whoever pre-registered the address cannot keep a way in");
         assertFalse(encoder.matches("attacker-chosen", user.getPassword()));
         assertNull(user.getRefreshToken());
@@ -111,22 +111,47 @@ class OAuthAccountServiceTests {
 
     @Test
     void thingsThatCannotSignInAreRefusedWithAReason() {
-        assertEquals(OAuthException.NO_EMAIL, assertThrows(OAuthException.class, () -> service.signIn(profile(null, false))).code());
-        assertEquals(OAuthException.UNVERIFIED_EMAIL, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", false))).code());
+        assertEquals(OAuthException.NO_EMAIL, assertThrows(OAuthException.class, () -> service.signIn(profile(null, false), false)).code());
+        assertEquals(OAuthException.UNVERIFIED_EMAIL, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", false), false)).code());
 
         User locked = existing(true);
         locked.setLocked(true);
-        assertEquals(OAuthException.LOCKED, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true))).code());
+        assertEquals(OAuthException.LOCKED, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true), false)).code());
 
         locked.setLocked(false);
-        locked.setCompany(new Company());
-        assertEquals(OAuthException.UNSUPPORTED_ACCOUNT, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true))).code(), "employer");
-
-        locked.setCompany(null);
         Role admin = new Role();
         admin.setName("SUPER_ADMIN");
         locked.setRole(admin);
-        assertEquals(OAuthException.UNSUPPORTED_ACCOUNT, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true))).code(), "admin");
+        assertEquals(OAuthException.UNSUPPORTED_ACCOUNT, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true), false)).code(), "admin");
+        assertEquals(OAuthException.UNSUPPORTED_ACCOUNT, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true), true)).code(), "admin on the employer form");
+        verify(identities, never()).save(any());
+    }
+
+    User employer() {
+        User user = existing(true);
+        Role hr = new Role();
+        hr.setName("HR");
+        user.setRole(hr);
+        user.setCompany(new Company());
+        return user;
+    }
+
+    @Test
+    void anEmployerSignsInFromEitherForm() {
+        User user = employer();
+        assertSame(user, service.signIn(profile("ann@example.com", true), true));
+        assertSame(user, service.signIn(profile("ann@example.com", true), false));
+    }
+
+    @Test
+    void theEmployerFormNeverCreatesOrOpensACandidateAccount() {
+        assertEquals(OAuthException.NOT_EMPLOYER, assertThrows(OAuthException.class, () -> service.signIn(profile("new@example.com", true), true)).code());
+        verify(users, never()).save(any());
+
+        User user = existing(false);
+        String password = user.getPassword();
+        assertEquals(OAuthException.NOT_EMPLOYER, assertThrows(OAuthException.class, () -> service.signIn(profile("ann@example.com", true), true)).code());
+        assertEquals(password, user.getPassword(), "a refused sign-in changes nothing");
         verify(identities, never()).save(any());
     }
 }

@@ -23,7 +23,8 @@ import vn.hoidanit.jobhunter.service.RoleService;
  * its password is replaced first, so whoever pre-registered someone else's e-mail cannot keep a way in;</li>
  * <li>otherwise a new candidate account is created.</li>
  * </ol>
- * Only candidate accounts sign in this way; employers and admins keep their passwords.
+ * Candidates and employers sign in this way; admins keep their passwords. The employer form only opens existing employer
+ * accounts: signing up as an employer needs the company details, so it never creates one.
  */
 @Service
 public class OAuthAccountService {
@@ -45,10 +46,10 @@ public class OAuthAccountService {
     }
 
     @Transactional
-    public User signIn(Profile profile) {
+    public User signIn(Profile profile, boolean employerOnly) {
         UserIdentity linked = this.identityRepository.findByProviderAndProviderUserId(profile.provider(), profile.subject()).orElse(null);
         if (linked != null) {
-            return eligible(linked.getUser());
+            return eligible(linked.getUser(), employerOnly);
         }
 
         String email = profile.email() == null ? null : profile.email().trim().toLowerCase();
@@ -61,13 +62,15 @@ public class OAuthAccountService {
 
         User user = this.userRepository.findByEmail(email);
         if (user != null) {
-            eligible(user);
+            eligible(user, employerOnly);
             if (!user.isEmailVerified()) {
                 user.setPassword(this.passwordEncoder.encode(randomSecret()));
                 user.setRefreshToken(null);
                 user.setEmailVerified(true);
                 user = this.userRepository.save(user);
             }
+        } else if (employerOnly) {
+            throw new OAuthException(OAuthException.NOT_EMPLOYER, "no employer account for this " + profile.provider() + " e-mail");
         } else {
             user = createCandidate(profile, email);
         }
@@ -97,13 +100,18 @@ public class OAuthAccountService {
         this.identityRepository.save(identity);
     }
 
-    private static User eligible(User user) {
+    private static User eligible(User user, boolean employerOnly) {
         if (user.isLocked()) {
             throw new OAuthException(OAuthException.LOCKED, "account " + user.getId() + " is locked");
         }
-        boolean candidate = user.getCompany() == null && user.getRole() != null && "NORMAL_USER".equals(user.getRole().getName());
-        if (!candidate) {
-            throw new OAuthException(OAuthException.UNSUPPORTED_ACCOUNT, "account " + user.getId() + " is not a candidate account");
+        String role = user.getRole() == null ? null : user.getRole().getName();
+        boolean employer = user.getCompany() != null && "HR".equals(role);
+        boolean candidate = user.getCompany() == null && "NORMAL_USER".equals(role);
+        if (!employer && !candidate) {
+            throw new OAuthException(OAuthException.UNSUPPORTED_ACCOUNT, "account " + user.getId() + " must use its password");
+        }
+        if (employerOnly && !employer) {
+            throw new OAuthException(OAuthException.NOT_EMPLOYER, "account " + user.getId() + " is a candidate account");
         }
         return user;
     }
