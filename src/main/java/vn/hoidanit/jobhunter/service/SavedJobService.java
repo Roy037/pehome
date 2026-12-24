@@ -40,7 +40,7 @@ public class SavedJobService {
     public List<Job> fetchMine() throws IdInvalidException {
         User user = this.userService.handleGetCurrentUser();
         return this.savedJobRepository.findByUserIdOrderByCreatedAtDesc(user.getId())
-                .stream().map(SavedJob::getJob).filter(job -> !job.isLocked()).toList();
+                .stream().map(SavedJob::getJob).filter(job -> !job.isLocked() && (job.getCompany() == null || job.getCompany().isApproved())).toList();
     }
 
     public void save(long jobId) throws IdInvalidException, PermissionException {

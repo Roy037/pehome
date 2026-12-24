@@ -19,6 +19,7 @@ import jakarta.validation.Valid;
 import vn.hoidanit.jobhunter.domain.Skill;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.service.SkillService;
+import vn.hoidanit.jobhunter.service.UserService;
 import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
 import vn.hoidanit.jobhunter.util.error.IdInvalidException;
 
@@ -27,9 +28,11 @@ import vn.hoidanit.jobhunter.util.error.IdInvalidException;
 public class SkillController {
 
     private final SkillService skillService;
+    private final UserService userService;
 
-    public SkillController(SkillService skillService) {
+    public SkillController(SkillService skillService, UserService userService) {
         this.skillService = skillService;
+        this.userService = userService;
     }
 
     @PostMapping("/skills")
@@ -52,7 +55,7 @@ public class SkillController {
         }
 
         // check name
-        if (s.getName() != null && this.skillService.isNameExist(s.getName())) {
+        if (this.skillService.isNameTakenByAnother(s)) {
             throw new ConflictException("Skill name = " + s.getName() + " đã tồn tại");
         }
 
@@ -79,6 +82,6 @@ public class SkillController {
             Pageable pageable) {
 
         return ResponseEntity.status(HttpStatus.OK).body(
-                this.skillService.fetchAllSkills(spec, pageable));
+                this.skillService.fetchAllSkills(spec, pageable, UserService.isSuperAdmin(this.userService.currentUserOrNull())));
     }
 }

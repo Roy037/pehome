@@ -10,8 +10,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import vn.hoidanit.jobhunter.domain.User;
@@ -46,8 +48,18 @@ class LockedAccountInterceptorTests {
     }
 
     @Test
+    void aDeletedAccountIsRefusedEvenWithAValidToken() {
+        when(users.findByEmail("xoa@example.com")).thenReturn(null);
+
+        assertThrows(BadCredentialsException.class, () -> requestAs("xoa@example.com"));
+    }
+
+    @Test
     void anonymousRequestsAreNotLookedUp() {
         assertTrue(requestAs(null));
+        SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken("key", "anonymousUser",
+                AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
+        assertTrue(interceptor.preHandle(new MockHttpServletRequest(), new MockHttpServletResponse(), new Object()));
 
         verifyNoInteractions(users);
     }

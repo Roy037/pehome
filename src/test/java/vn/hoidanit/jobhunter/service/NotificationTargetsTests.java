@@ -1,12 +1,15 @@
 package vn.hoidanit.jobhunter.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,18 +22,23 @@ import org.mockito.ArgumentCaptor;
 
 import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Job;
+import vn.hoidanit.jobhunter.domain.PlanOrder;
 import vn.hoidanit.jobhunter.domain.Resume;
 import vn.hoidanit.jobhunter.domain.Review;
+import vn.hoidanit.jobhunter.domain.Subscriber;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.repository.PlanOrderRepository;
 import vn.hoidanit.jobhunter.repository.UserRepository;
 import vn.hoidanit.jobhunter.service.EmailService.Notice;
+import vn.hoidanit.jobhunter.util.constant.AlertFrequencyEnum;
+import vn.hoidanit.jobhunter.util.constant.PlanEnum;
 
 // Who gets which e-mail, and what the notice says: the parts that are logic rather than wording.
 class NotificationTargetsTests {
     EmailService mail = mock(EmailService.class);
     UserRepository users = mock(UserRepository.class);
-    NotificationService notifications = new NotificationService(mail, users, mock(PlanOrderRepository.class));
+    PlanOrderRepository orders = mock(PlanOrderRepository.class);
+    NotificationService notifications = new NotificationService(mail, users, orders);
     Company company;
     User verifiedHr;
     User unverifiedHr;
@@ -107,6 +115,40 @@ class NotificationTargetsTests {
         verify(mail).sendNotice(eq("verified@acme.com"), any(), toHr.capture());
         assertTrue(toHr.getValue().details().containsKey("Ứng viên"));
         verify(mail, never()).sendNotice(eq("stranger@elsewhere.com"), any(), any());
+    }
+
+    @Test
+    void theSubscriptionMailNamesTheChosenFrequency() {
+        Subscriber subscriber = new Subscriber();
+        subscriber.setEmail("an@example.com");
+        subscriber.setFrequency(AlertFrequencyEnum.DAILY);
+        notifications.newsletterJoined(subscriber);
+
+        ArgumentCaptor<Notice> notice = ArgumentCaptor.forClass(Notice.class);
+        verify(mail).sendNotice(eq("an@example.com"), any(), notice.capture());
+        assertEquals("08:00 mỗi ngày", notice.getValue().details().get("Lịch gửi"));
+        assertFalse(notice.getValue().toString().toLowerCase().contains("tuần"), notice.getValue().toString());
+    }
+
+    @Test
+    void planMailsNameThePlanThatWasBought() {
+        PlanOrder order = new PlanOrder();
+        order.setUser(hr("an@example.com", true));
+        order.setPlan(PlanEnum.BASIC);
+        order.setAmount(49_000);
+        order.setTxnRef("T1");
+        order.setStartsAt(Instant.parse("2026-12-01T00:00:00Z"));
+        order.setEndsAt(Instant.parse("2026-12-31T00:00:00Z"));
+        when(orders.findPaidEndingBetween(any(), any())).thenReturn(List.of(order));
+        when(orders.latestEndAnyPlan(anyLong())).thenReturn(order.getEndsAt());
+        notifications.paymentReceipt(order);
+        assertEquals(1, notifications.remindExpiringPlans(Instant.parse("2026-12-27T12:00:00Z")));
+
+        ArgumentCaptor<Notice> notice = ArgumentCaptor.forClass(Notice.class);
+        verify(mail, times(2)).sendNotice(eq("an@example.com"), any(), notice.capture());
+        for (Notice sent : notice.getAllValues()) {
+            assertFalse(sent.toString().contains("Premium"), sent.toString());
+        }
     }
 
     @Test

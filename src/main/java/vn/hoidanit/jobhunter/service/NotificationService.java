@@ -30,6 +30,7 @@ import vn.hoidanit.jobhunter.oauth.OAuthProvider;
 import vn.hoidanit.jobhunter.repository.PlanOrderRepository;
 import vn.hoidanit.jobhunter.repository.UserRepository;
 import vn.hoidanit.jobhunter.service.EmailService.Notice;
+import vn.hoidanit.jobhunter.util.constant.AlertFrequencyEnum;
 import vn.hoidanit.jobhunter.util.constant.JobReportReasonEnum;
 
 /**
@@ -270,13 +271,13 @@ public class NotificationService {
         List<Skill> skills = subscriber.getSkills() == null ? List.of() : subscriber.getSkills();
         Map<String, String> details = new LinkedHashMap<>();
         details.put("Kỹ năng theo dõi", skills.isEmpty() ? "Chưa chọn" : skills.stream().map(Skill::getName).collect(Collectors.joining(", ")));
-        details.put("Lịch gửi", "Sáng thứ Hai hằng tuần");
+        details.put("Lịch gửi", (subscriber.getFrequency() == null ? AlertFrequencyEnum.WEEKLY : subscriber.getFrequency()).label());
         String search = skills.isEmpty() ? "/job"
                 : "/job?skills=" + skills.stream().map(skill -> String.valueOf(skill.getId())).collect(Collectors.joining(","));
         this.emailService.sendNotice(subscriber.getEmail(), "Bạn đã đăng ký nhận việc làm qua email", Notice.of(
                 "Đăng ký nhận việc làm thành công",
                 subscriber.getName(),
-                "Mỗi tuần chúng tôi sẽ gửi bạn những tin tuyển dụng mới khớp với kỹ năng đã chọn. Tuần nào không có tin phù hợp, bạn sẽ không nhận email.",
+                "Chúng tôi sẽ gửi bạn những tin tuyển dụng mới khớp với kỹ năng đã chọn theo lịch dưới đây. Kỳ nào không có tin phù hợp, bạn sẽ không nhận email.",
                 "Xem việc làm phù hợp", search,
                 "Bạn nhận được email này vì đã đăng ký nhận việc làm trên jobhunters. Đổi kỹ năng hoặc hủy đăng ký trong mục “Nhận việc làm qua email”.")
                 .details(details));
@@ -460,7 +461,7 @@ public class NotificationService {
                 "Cảm ơn bạn đã nâng cấp. Gói " + order.getPlan().getLabel()
                         + " đã được kích hoạt và dùng trong 30 ngày, không tự động gia hạn. Email này là biên nhận cho giao dịch của bạn.",
                 "Tìm việc ngay", "/job",
-                "Bạn nhận được email này vì đã thanh toán gói Premium trên jobhunters.")
+                "Bạn nhận được email này vì đã thanh toán gói " + order.getPlan().getLabel() + " trên jobhunters.")
                 .details(details));
     }
 
@@ -484,12 +485,13 @@ public class NotificationService {
             details.put("Gói hiện tại", order.getPlan().getLabel());
             details.put("Hết hạn", DAY.format(order.getEndsAt()));
             this.emailService.sendNotice(user.getEmail(), "Gói " + order.getPlan().getLabel() + " của bạn sắp hết hạn", Notice.of(
-                    "Gói Premium sắp hết hạn",
+                    "Gói " + order.getPlan().getLabel() + " sắp hết hạn",
                     user.getName(),
                     "Gói " + order.getPlan().getLabel() + " của bạn sẽ hết hạn vào " + DAY.format(order.getEndsAt())
-                            + ". Gia hạn trước ngày này để giữ hạn mức kỹ năng nhận việc qua email, việc làm đã lưu và huy hiệu Premium.",
+                            + ". Gia hạn trước ngày này để giữ hạn mức kỹ năng nhận việc qua email và việc làm đã lưu"
+                            + (order.getPlan().isHighlight() ? ", cùng huy hiệu Premium." : "."),
                     "Gia hạn ngay", "/?goi=1",
-                    "Bạn nhận được email này vì đang dùng gói Premium trên jobhunters.")
+                    "Bạn nhận được email này vì đang dùng gói " + order.getPlan().getLabel() + " trên jobhunters.")
                     .details(details));
             sent++;
         }

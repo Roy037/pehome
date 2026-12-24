@@ -23,6 +23,10 @@ public class SkillService {
         return this.skillRepository.existsByName(name);
     }
 
+    public boolean isNameTakenByAnother(Skill skill) {
+        return this.skillRepository.existsByNameAndIdNot(skill.getName(), skill.getId());
+    }
+
     public Skill fetchSkillById(long id) {
         Optional<Skill> skillOptional = this.skillRepository.findById(id);
         if (skillOptional.isPresent())
@@ -52,7 +56,7 @@ public class SkillService {
         this.skillRepository.delete(currentSkill);
     }
 
-    public ResultPaginationDTO fetchAllSkills(Specification<Skill> spec, Pageable pageable) {
+    public ResultPaginationDTO fetchAllSkills(Specification<Skill> spec, Pageable pageable, boolean withAuthors) {
         Page<Skill> pageUser = this.skillRepository.findAll(spec, pageable);
 
         ResultPaginationDTO rs = new ResultPaginationDTO();
@@ -65,8 +69,17 @@ public class SkillService {
         mt.setTotal(pageUser.getTotalElements());
 
         rs.setMeta(mt);
-        rs.setResult(pageUser.getContent());
+        rs.setResult(withAuthors ? pageUser.getContent() : pageUser.getContent().stream().map(SkillService::withoutAuthors).toList());
 
         return rs;
+    }
+
+    private static Skill withoutAuthors(Skill skill) {
+        Skill copy = new Skill();
+        copy.setId(skill.getId());
+        copy.setName(skill.getName());
+        copy.setCreatedAt(skill.getCreatedAt());
+        copy.setUpdatedAt(skill.getUpdatedAt());
+        return copy;
     }
 }

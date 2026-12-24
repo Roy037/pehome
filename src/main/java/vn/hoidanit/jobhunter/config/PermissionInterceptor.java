@@ -57,6 +57,12 @@ public class PermissionInterceptor implements HandlerInterceptor {
             User user = this.userService.handleGetUserByUsername(email);
             if (user != null) {
                 Role role = user.getRole();
+                if (role != null && !role.isActive() && !UserService.isSuperAdmin(user)) {
+                    throw new PermissionException("Vai trò của bạn đang bị tạm khóa.");
+                }
+                if (role != null && "HR".equals(role.getName()) && user.getCompany() == null) {
+                    throw new PermissionException("Tài khoản nhà tuyển dụng của bạn chưa được gắn với công ty nào.");
+                }
                 if (role != null) {
                     List<Permission> permissions = role.getPermissions();
                     boolean isAllow = permissions.stream().anyMatch(item -> item.getApiPath().equals(path)

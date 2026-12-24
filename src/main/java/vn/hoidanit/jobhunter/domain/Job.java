@@ -89,7 +89,9 @@ public class Job {
 
     private Instant createdAt;
     private Instant updatedAt;
+    @JsonIgnore
     private String createdBy;
+    @JsonIgnore
     private String updatedBy;
 
     @ManyToOne
@@ -97,7 +99,7 @@ public class Job {
     private Company company;
 
     @ManyToMany(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "jobs" })
+    @JsonIgnoreProperties(value = { "jobs", "createdBy", "updatedBy" })
     @JoinTable(name = "job_skill", joinColumns = @JoinColumn(name = "job_id"), inverseJoinColumns = @JoinColumn(name = "skill_id"))
     private List<Skill> skills;
 

@@ -34,6 +34,10 @@ public class RoleService {
         return this.roleRepository.existsByName(name);
     }
 
+    public boolean isNameTakenByAnother(Role role) {
+        return this.roleRepository.existsByNameAndIdNot(role.getName(), role.getId());
+    }
+
     public Role create(Role r) {
         r.setId(0); // a create never replaces an existing row, whatever id the request body carries
         // check permissions

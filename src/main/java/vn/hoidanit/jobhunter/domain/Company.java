@@ -114,7 +114,9 @@ public class Company {
     private Instant rejectedAt;
     private Instant createdAt;
     private Instant updatedAt;
+    @JsonIgnore
     private String createdBy;
+    @JsonIgnore
     private String updatedBy;
     @OneToMany(mappedBy = "company", fetch = FetchType.LAZY)
     @JsonIgnore

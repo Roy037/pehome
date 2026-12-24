@@ -71,6 +71,9 @@ public class CompanyController {
             }
         }
         Company updatedCompany = this.companyService.handleUpdateCompany(reqCompany, mine != null);
+        if (updatedCompany == null) {
+            throw new ResourceNotFoundException("Công ty với id = " + reqCompany.getId() + " không tồn tại");
+        }
         if (mine != null) {
             updatedCompany = this.companyService.resubmitIfRejected(updatedCompany);
         }

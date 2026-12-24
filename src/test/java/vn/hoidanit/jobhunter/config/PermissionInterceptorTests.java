@@ -17,6 +17,7 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerMapping;
 
+import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Permission;
 import vn.hoidanit.jobhunter.domain.Role;
 import vn.hoidanit.jobhunter.domain.User;
@@ -40,9 +41,11 @@ class PermissionInterceptorTests {
     void setUp() {
         interceptor.userService = users;
         role.setName("HR");
+        role.setActive(true);
         role.setPermissions(new ArrayList<>(List.of(permission("GET", "/api/v1/resumes"))));
         hr.setEmail("hr@example.com");
         hr.setRole(role);
+        hr.setCompany(new Company());
         when(users.handleGetUserByUsername("hr@example.com")).thenReturn(hr);
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("hr@example.com", null));
     }
@@ -83,6 +86,23 @@ class PermissionInterceptorTests {
         assertTrue(call("GET", "/api/v1/jobs/{id}"));
         assertTrue(call("GET", "/api/v1/companies"));
         assertThrows(PermissionException.class, () -> call("POST", "/api/v1/jobs"));
+    }
+
+    @Test
+    void aSuspendedRoleLosesItsPermissionsButTheSuperAdminCannotLockHimselfOut() throws Exception {
+        role.setActive(false);
+        assertThrows(PermissionException.class, () -> call("GET", "/api/v1/resumes"));
+        assertTrue(call("GET", "/api/v1/jobs"), "public reads stay open");
+
+        role.setName("SUPER_ADMIN");
+        assertTrue(call("GET", "/api/v1/resumes"));
+    }
+
+    @Test
+    void anEmployerWithoutACompanyDoesNotSeeEveryCompany() {
+        hr.setCompany(null);
+
+        assertThrows(PermissionException.class, () -> call("GET", "/api/v1/resumes"));
     }
 
     @Test
